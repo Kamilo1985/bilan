@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilan rétroactif</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px;
+    background: #f6f7f9;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #333333;
+    line-height: 1.6;
+}
+
+.app {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.header {
+    padding: 25px 28px;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #ff5b63 0%, #ff4a55 100%);
+    border-radius: 18px;
+    box-shadow: 0 5px 16px rgba(255, 82, 87, 0.18);
+    color: #ffffff;
+}
+
+.header h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+.header p {
+    margin: 0;
+    font-size: 16px;
+}
+
+.card {
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #666666;
+}
+
+.progress-track {
+    width: 100%;
+    height: 9px;
+    margin-bottom: 30px;
+    overflow: hidden;
+    background: #eeeeee;
+    border-radius: 999px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 16.66%;
+    background: #ff5257;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.question {
+    display: none;
+}
+
+.question.active {
+    display: block;
+}
+
+.question-number {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #ff5257;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.question h2 {
+    margin: 0 0 22px;
+    font-size: 21px;
+    line-height: 1.4;
+    color: #333333;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.option {
+    position: relative;
+}
+
+.option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.option label {
+    display: block;
+    padding: 17px 12px;
+    border: 2px solid #e1e5e8;
+    border-radius: 12px;
+    background: #fafafa;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.option label:hover {
+    border-color: #ff9da1;
+    background: #fff7f7;
+}
+
+.option input:checked + label {
+    border-color: #ff5257;
+    background: #fff2f3;
+    color: #d9363e;
+}
+
+textarea {
+    width: 100%;
+    min-height: 145px;
+    padding: 15px;
+    border: 2px solid #e1e5e8;
+    border-radius: 10px;
+    resize: vertical;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    color: #333333;
+    line-height: 1.5;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #ff5257;
+}
+
+.helper {
+    margin: -10px 0 15px;
+    font-size: 14px;
+    color: #777777;
+}
+
+.message {
+    display: none;
+    margin-top: 16px;
+    padding: 10px 13px;
+    background: #fff2f3;
+    border-left: 4px solid #ff5257;
+    border-radius: 7px;
+    color: #a62c32;
+    font-size: 14px;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeeee;
+}
+
+.btn {
+    min-width: 120px;
+    padding: 12px 19px;
+    border: 0;
+    border-radius: 9px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #f0f2f4;
+    color: #444444;
+}
+
+.btn-primary {
+    margin-left: auto;
+    background: #ff5257;
+    color: #ffffff;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.results {
+    display: none;
+}
+
+.results-header {
+    margin-bottom: 22px;
+    padding: 22px 24px;
+    background: #fff2f3;
+    border-left: 6px solid #ff5257;
+    border-radius: 12px;
+}
+
+.results-header h2 {
+    margin: 0 0 5px;
+    font-size: 23px;
+    color: #333333;
+}
+
+.results-header p {
+    margin: 0;
+    color: #666666;
+}
+
+.feedback-list {
+    display: grid;
+    gap: 12px;
+}
+
+.feedback-item {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 11px;
+}
+
+.feedback-symbol {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.status-oui {
+    background: #eaf7ee;
+    color: #25813c;
+}
+
+.status-unpeu {
+    background: #fff5dd;
+    color: #9b6a00;
+}
+
+.status-pas {
+    background: #fff0f0;
+    color: #c23a40;
+}
+
+.feedback-text {
+    padding-top: 3px;
+    font-size: 16px;
+}
+
+.open-answer {
+    margin-top: 14px;
+    padding: 18px 20px;
+    background: #f3f6f8;
+    border-left: 5px solid #ff5257;
+    border-radius: 10px;
+}
+
+.open-answer h3 {
+    margin: 0 0 7px;
+    font-size: 16px;
+    color: #333333;
+}
+
+.open-answer p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.restart-wrap {
+    margin-top: 24px;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 12px;
+    }
+
+    .header,
+    .card {
+        padding: 20px;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+
+    .navigation {
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <h1>Bilan rétroactif</h1>
+        <p>
+            Pour les affirmations 1 à 4, cochez <strong>Oui</strong>,
+            <strong>Un peu</strong> ou <strong>Pas encore</strong>.
+            Répondez ensuite aux questions 5 et 6.
+        </p>
+    </div>
+
+    <div class="card" id="wizard">
+
+        <div class="progress-info">
+            <span>Votre progression</span>
+            <span id="progressText">1 / 6</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="question active" data-step="0">
+            <span class="question-number">Question 1</span>
+            <h2>Je peux identifier plusieurs moyens de transport.</h2>
+
+            <div class="options">
+                <div class="option">
+                    <input type="radio" id="q1-oui" name="q1" value="oui">
+                    <label for="q1-oui">Oui</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q1-unpeu" name="q1" value="unpeu">
+                    <label for="q1-unpeu">Un peu</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q1-pas" name="q1" value="pas">
+                    <label for="q1-pas">Pas encore</label>
+                </div>
+            </div>
+
+            <div class="message">Choisissez une réponse pour continuer.</div>
+        </div>
+
+        <div class="question" data-step="1">
+            <span class="question-number">Question 2</span>
+            <h2>Je peux dire où je vais.</h2>
+
+            <div class="options">
+                <div class="option">
+                    <input type="radio" id="q2-oui" name="q2" value="oui">
+                    <label for="q2-oui">Oui</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q2-unpeu" name="q2" value="unpeu">
+                    <label for="q2-unpeu">Un peu</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q2-pas" name="q2" value="pas">
+                    <label for="q2-pas">Pas encore</label>
+                </div>
+            </div>
+
+            <div class="message">Choisissez une réponse pour continuer.</div>
+        </div>
+
+        <div class="question" data-step="2">
+            <span class="question-number">Question 3</span>
+            <h2>Je peux dire d’où je viens.</h2>
+
+            <div class="options">
+                <div class="option">
+                    <input type="radio" id="q3-oui" name="q3" value="oui">
+                    <label for="q3-oui">Oui</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q3-unpeu" name="q3" value="unpeu">
+                    <label for="q3-unpeu">Un peu</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q3-pas" name="q3" value="pas">
+                    <label for="q3-pas">Pas encore</label>
+                </div>
+            </div>
+
+            <div class="message">Choisissez une réponse pour continuer.</div>
+        </div>
+
+        <div class="question" data-step="3">
+            <span class="question-number">Question 4</span>
+            <h2>Je peux dire comment je vais à un endroit.</h2>
+
+            <div class="options">
+                <div class="option">
+                    <input type="radio" id="q4-oui" name="q4" value="oui">
+                    <label for="q4-oui">Oui</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q4-unpeu" name="q4" value="unpeu">
+                    <label for="q4-unpeu">Un peu</label>
+                </div>
+
+                <div class="option">
+                    <input type="radio" id="q4-pas" name="q4" value="pas">
+                    <label for="q4-pas">Pas encore</label>
+                </div>
+            </div>
+
+            <div class="message">Choisissez une réponse pour continuer.</div>
+        </div>
+
+        <div class="question" data-step="4">
+            <span class="question-number">Question 5</span>
+            <h2>Quelle activité vous a été la plus utile ?</h2>
+            <p class="helper">Écrivez votre réponse dans l’espace ci-dessous.</p>
+
+            <textarea id="q5" placeholder="Votre réponse..."></textarea>
+
+            <div class="message">Écrivez une réponse pour continuer.</div>
+        </div>
+
+        <div class="question" data-step="5">
+            <span class="question-number">Question 6</span>
+            <h2>Que peut-on améliorer pour le prochain atelier ?</h2>
+            <p class="helper">Écrivez votre réponse dans l’espace ci-dessous.</p>
+
+            <textarea id="q6" placeholder="Votre réponse..."></textarea>
+
+            <div class="message">Écrivez une réponse pour voir votre bilan.</div>
+        </div>
+
+        <div class="navigation">
+            <button class="btn btn-secondary" id="prevBtn" type="button" disabled>
+                Précédent
+            </button>
+
+            <button class="btn btn-primary" id="nextBtn" type="button">
+                Suivant
+            </button>
+        </div>
+
+    </div>
+
+
+    <div class="card results" id="results">
+
+        <div class="results-header">
+            <h2>Mon bilan</h2>
+            <p>Voici un résumé de votre autoévaluation.</p>
+        </div>
+
+        <div class="feedback-list" id="feedbackList"></div>
+
+        <div class="open-answer">
+            <h3>L’activité qui m’a été la plus utile :</h3>
+            <p id="resultQ5"></p>
+        </div>
+
+        <div class="open-answer">
+            <h3>Pour améliorer le prochain atelier :</h3>
+            <p id="resultQ6"></p>
+        </div>
+
+        <div class="restart-wrap">
+            <button class="btn btn-primary" id="restartBtn" type="button">
+                Recommencer
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+const questions = document.querySelectorAll(".question");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const wizard = document.getElementById("wizard");
+const results = document.getElementById("results");
+const feedbackList = document.getElementById("feedbackList");
+const restartBtn = document.getElementById("restartBtn");
+
+let currentStep = 0;
+
+const feedback = {
+    q1: {
+        oui: "Bravo ! Vous pouvez identifier plusieurs moyens de transport en français.",
+        unpeu: "Vous êtes sur la bonne voie. Continuez à vous entraîner à identifier les moyens de transport.",
+        pas: "Continuez à travailler le vocabulaire des moyens de transport. Vous allez progresser !"
+    },
+
+    q2: {
+        oui: "Bravo ! Vous pouvez dire où vous allez en français.",
+        unpeu: "Vous y arrivez en partie. Continuez à vous entraîner à dire où vous allez.",
+        pas: "Continuez à travailler les expressions pour indiquer où vous allez."
+    },
+
+    q3: {
+        oui: "Bravo ! Vous pouvez dire d’où vous venez en français.",
+        unpeu: "Vous êtes sur la bonne voie. Entraînez-vous encore à dire d’où vous venez.",
+        pas: "Continuez à travailler les expressions pour indiquer d’où vous venez."
+    },
+
+    q4: {
+        oui: "Bravo ! Vous pouvez expliquer comment vous vous rendez à un endroit.",
+        unpeu: "Vous y arrivez en partie. Continuez à vous entraîner à parler de vos déplacements.",
+        pas: "Continuez à travailler les expressions pour expliquer comment vous vous rendez à un endroit."
+    }
+};
+
+function updateWizard() {
+    questions.forEach((question, index) => {
+        question.classList.toggle("active", index === currentStep);
+    });
+
+    progressText.textContent = (currentStep + 1) + " / 6";
+    progressBar.style.width = ((currentStep + 1) / 6 * 100) + "%";
+
+    prevBtn.disabled = currentStep === 0;
+
+    if (currentStep === 5) {
+        nextBtn.textContent = "Voir mon bilan";
+    } else {
+        nextBtn.textContent = "Suivant";
+    }
+
+    const currentMessage = questions[currentStep].querySelector(".message");
+    currentMessage.style.display = "none";
+}
+
+function validateCurrentStep() {
+    if (currentStep < 4) {
+        const selected = document.querySelector(
+            'input[name="q' + (currentStep + 1) + '"]:checked'
+        );
+
+        if (!selected) {
+            questions[currentStep].querySelector(".message").style.display = "block";
+            return false;
+        }
+    }
+
+    if (currentStep === 4) {
+        if (!document.getElementById("q5").value.trim()) {
+            questions[currentStep].querySelector(".message").style.display = "block";
+            return false;
+        }
+    }
+
+    if (currentStep === 5) {
+        if (!document.getElementById("q6").value.trim()) {
+            questions[currentStep].querySelector(".message").style.display = "block";
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function getAnswer(name) {
+    const selected = document.querySelector(
+        'input[name="' + name + '"]:checked'
+    );
+
+    return selected ? selected.value : "";
+}
+
+function getStatusData(answer) {
+    if (answer === "oui") {
+        return {
+            symbol: "✓",
+            label: "Oui",
+            className: "status-oui"
+        };
+    }
+
+    if (answer === "unpeu") {
+        return {
+            symbol: "◐",
+            label: "Un peu",
+            className: "status-unpeu"
+        };
+    }
+
+    return {
+        symbol: "○",
+        label: "Pas encore",
+        className: "status-pas"
+    };
+}
+
+function showResults() {
+    feedbackList.innerHTML = "";
+
+    for (let i = 1; i <= 4; i++) {
+        const questionName = "q" + i;
+        const answer = getAnswer(questionName);
+        const status = getStatusData(answer);
+
+        const item = document.createElement("div");
+        item.className = "feedback-item";
+
+        const symbol = document.createElement("div");
+        symbol.className = "feedback-symbol " + status.className;
+        symbol.textContent = status.symbol;
+        symbol.title = status.label;
+
+        const text = document.createElement("div");
+        text.className = "feedback-text";
+        text.textContent = feedback[questionName][answer];
+
+        item.appendChild(symbol);
+        item.appendChild(text);
+        feedbackList.appendChild(item);
+    }
+
+    document.getElementById("resultQ5").textContent =
+        document.getElementById("q5").value.trim();
+
+    document.getElementById("resultQ6").textContent =
+        document.getElementById("q6").value.trim();
+
+    wizard.style.display = "none";
+    results.style.display = "block";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+nextBtn.addEventListener("click", function() {
+    if (!validateCurrentStep()) {
+        return;
+    }
+
+    if (currentStep < 5) {
+        currentStep++;
+        updateWizard();
+    } else {
+        showResults();
+    }
+});
+
+prevBtn.addEventListener("click", function() {
+    if (currentStep > 0) {
+        currentStep--;
+        updateWizard();
+    }
+});
+
+restartBtn.addEventListener("click", function() {
+    document.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.checked = false;
+    });
+
+    document.getElementById("q5").value = "";
+    document.getElementById("q6").value = "";
+
+    document.querySelectorAll(".message").forEach(message => {
+        message.style.display = "none";
+    });
+
+    currentStep = 0;
+
+    results.style.display = "none";
+    wizard.style.display = "block";
+
+    updateWizard();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+});
+
+updateWizard();
+</script>
+
+</body>
+</html>
